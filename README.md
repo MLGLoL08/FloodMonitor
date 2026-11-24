@@ -27,10 +27,18 @@ src/main/java/com/example/floodmonitor/
 ## Running the Application
 
 ### Prerequisites
-- Java 17 or higher
-- No additional installation required (Gradle Wrapper included)
+- JDK 17 or JDK 21. The included Gradle 8.7 wrapper runs on these versions. [Gradle compatibility matrix](https://docs.gradle.org/8.7/userguide/compatibility.html)
+- The Gradle Wrapper downloads Gradle and the dependencies on the first build.
 
 ### Start the application
+
+On macOS, if the default JDK is newer than 21, select JDK 21 for the current terminal session:
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+export PATH="$JAVA_HOME/bin:$PATH"
+```
+
 ```bash
 ./gradlew bootRun
 ```
@@ -61,6 +69,8 @@ Expected response (JSON array of stations):
 ---
 
 ## Next Tasks
+
+The lists below describe the original starter exercise. See [TASK.md](TASK.md) for the project brief and [the AI prompt log](docs/AI-PROMPTS.md) for the instructions used during implementation.
 
 ### Tasks 1
 - [ ] Run the application and verify the `/api/v1/stations` endpoint works.
