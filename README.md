@@ -1,38 +1,12 @@
-# Flood Monitor REST API – Starter Project
+# FloodMonitor
 
-## Learning Objectives
+**DEZSYS_GK71_FLOODMONITOR_REST** · Spring-Boot-Projekt für ein simuliertes Hochwasser-Frühwarnsystem. Fünf österreichische Messstationen liefern Stammdaten, vier davon produzieren laufend Messwerte. REST-API und Webclient laufen gemeinsam auf Port 8080.
 
-In this exercise you will learn how to:
+## Start
 
-1. Set up a basic **Spring Boot** REST application using **Gradle**.
-2. Create a **model class** (POJO) and understand JSON serialization.
-3. Build a **REST controller** and expose a `GET` endpoint.
-4. Test your REST API using a browser or a tool like **Postman** or **curl**.
+Benötigt wird JDK 17 oder 21. Beim ersten Start lädt der mitgelieferte Gradle Wrapper Gradle und die Build-Abhängigkeiten herunter. [Gradle-Kompatibilität](https://docs.gradle.org/8.7/userguide/compatibility.html)
 
----
-
-## Project Structure
-
-```
-src/main/java/com/example/floodmonitor/
-├── FloodMonitorApplication.java   ← Entry point
-├── model/
-│   └── Station.java               ← Data model (POJO)
-└── controller/
-    └── StationController.java     ← REST controller
-```
-
----
-
-## Running the Application
-
-### Prerequisites
-- JDK 17 or JDK 21. The included Gradle 8.7 wrapper runs on these versions. [Gradle compatibility matrix](https://docs.gradle.org/8.7/userguide/compatibility.html)
-- The Gradle Wrapper downloads Gradle and the dependencies on the first build.
-
-### Start the application
-
-On macOS, if the default JDK is newer than 21, select JDK 21 for the current terminal session:
+Unter macOS kannst du bei Bedarf JDK 21 für das aktuelle Terminal auswählen.
 
 ```bash
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
@@ -43,46 +17,47 @@ export PATH="$JAVA_HOME/bin:$PATH"
 ./gradlew bootRun
 ```
 
-The server starts on **http://localhost:8080**.
+Unter Windows lautet der Befehl `gradlew.bat bootRun`.
 
-### Test the endpoint
-Open your browser or use curl:
+- [Webclient](http://localhost:8080/)
+- [Stationsliste](http://localhost:8080/api/v1/stations)
+- [OpenAPI im laufenden Server](http://localhost:8080/openapi.yaml)
+
+Die App erzeugt beim Start die ersten Messwerte. Anschließend wird die Historie standardmäßig alle 10 Sekunden erweitert. Der Webclient lässt Datumsgrenzen in der lokalen Zeitzone eingeben und sendet UTC an die API.
+
+## Konfiguration und Tests
+
+Die mitgelieferte [application.properties](src/main/resources/application.properties) enthält die Standardwerte für `server.port`, `simulation.enabled` und `simulation.interval` in Millisekunden. Für eine schnellere Demo lässt sich das Intervall beim Start überschreiben.
+
 ```bash
-curl http://localhost:8080/api/v1/stations
+./gradlew bootRun --args='--simulation.interval=2000'
+./gradlew test
 ```
 
-Expected response (JSON array of stations):
-```json
-[
-  {
-    "id": "1",
-    "stationName": "Station Vienna",
-    "timestamp": "2024-01-15T10:00:00",
-    "waterLevel": 2.35,
-    "waterTemperature": 8.5,
-    "unit": "m"
-  },
-  ...
-]
-```
+Die API-Tests laufen mit deaktivierter Simulation, fixer Uhr und vorbereiteten Messwerten. Sie prüfen beide Formate, Filter, Fehlerantworten, Grenzwerte und Statistik. Weitere Tests prüfen die Warnschwellen sowie das Verhalten des Simulators. Gradle schreibt den Testreport nach `build/reports/tests/test/index.html`.
 
----
+## Dokumentation
 
-## Next Tasks
+- [Aufgabenbasis](TASK.md)
+- [Architektur und Datenmodell](docs/ARCHITEKTUR.md)
+- [Simulations- und Warnregeln](docs/SIMULATION.md)
+- [API-Anleitung mit JSON- und XML-Beispielen](docs/API.md)
+- [OpenAPI-Spezifikation](src/main/resources/static/openapi.yaml)
+- [Cheatsheet mit Quellen](docs/CHEATSHEET.md)
+- [KI-Prompt-Protokoll](docs/AI-PROMPTS.md)
 
-The lists below describe the original starter exercise. See [TASK.md](TASK.md) for the project brief and [the AI prompt log](docs/AI-PROMPTS.md) for the instructions used during implementation.
+## Webclient
 
-### Tasks 1
-- [ ] Run the application and verify the `/api/v1/stations` endpoint works.
-- [ ] Add a new field `waterFlow` (double) to the `Station` model. Verify the new field appears in the JSON response.
-- [ ] Add a new endpoint `GET /api/v1/stations/{id}` that returns a single station by its ID.
+**JSON · Wien mit aktuellem Pegel und Messhistorie**
 
-### Tasks 2
-- [ ] Add a `GET /api/v1/stations/count` endpoint that returns the number of stations as a plain integer.
-- [ ] Return an appropriate HTTP status code (`404 Not Found`) when a station with the given ID does not exist.
-- [ ] Add a `POST /api/v1/stations` endpoint that accepts a JSON body and adds a new station to the (in-memory) list.
+![FloodMonitor in JSON mit Messwerten für Wien](docs/screenshots/webclient-json.png)
 
-### Tasks 3
-- [ ] Add XML support: return XML instead of JSON when the client sends `Accept: application/xml`.
-- [ ] Integrate **Springdoc OpenAPI** (Swagger UI) to document your API.
+**XML · Linz mit Datumsgrenze, Warnstufe und Limit**
 
+![FloodMonitor in XML mit Zeitraum- und Warnstufenfilter für Linz](docs/screenshots/webclient-xml-filter.png)
+
+## Kurze Reflexion
+
+Der Starter legte bei jedem Aufruf neue Zufallswerte an. Für vergleichbare Messverläufe mussten Stationsstammdaten und Messungen getrennt werden. Der Scheduler baut auf dem jeweils letzten Wasserstand auf. Dadurch kann die API dieselbe Messhistorie wiederholt abfragen und filtern.
+
+XML-Listen brauchen ein gemeinsames Dokumentelement. Der Browser liest die `item`-Elemente aus und verwendet anschließend denselben Darstellungsweg wie für JSON. Bei der Browserprüfung fiel auf, dass ein über `q=0` ausgeschlossenes Format zunächst trotzdem geliefert wurde. Die Formatwahl berücksichtigt jetzt die Qualität und Spezifität der Medienbereiche. Ein zusätzlicher Test deckt den Fall ab.

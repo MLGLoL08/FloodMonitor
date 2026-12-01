@@ -6,7 +6,7 @@ Für jede Etappe ergänze ich den Prompt, das Ergebnis und die Prüfung. Wörtli
 
 > lies dir mal alles durch
 
-**Ergebnis:** Codex hat den Startercode, die Aufgabenstellung, die Build-Konfiguration und die vorhandene Abbildung des Webclients gelesen. Dabei wurde festgestellt, dass der Starter zwei Stationsendpunkte enthält und bei jedem Abruf neue Zufallswerte erzeugt.
+Codex hat den Startercode, die Aufgabenstellung, die Build-Konfiguration und die vorhandene Abbildung des Webclients gelesen. Der Starter enthielt zwei Stationsendpunkte und erzeugte bei jedem Abruf neue Zufallswerte.
 
 ## 2026-11-24 · Aufgabenstellung und Projektstart
 
@@ -16,6 +16,38 @@ Die Eingabe enthielt die vollständige Aufgabenfassung `DEZSYS_GK71_FLOODMONITOR
 
 Die Aufgabenfassung in der Eingabe ergänzt [TASK.md](../TASK.md) um acht Fachfragen mit Quellenpflicht und verlangt ein Prompt-Protokoll. Sie führt OpenAPI als eigenen Pflichtpunkt auf. Die fünf GET-Routen werden übernommen. Für die Statistik nennt die Aufgabe Kennzahlen, lässt den URL-Pfad aber offen.
 
-**Ergebnis:** Codex hat den Gradle-Start mit JDK 21 in der README beschrieben und Git-Ignorierregeln für lokale Build- und IDE-Dateien ergänzt.
+Codex hat den Gradle-Start mit JDK 21 in der README beschrieben und Git-Ignorierregeln für lokale Build- und IDE-Dateien ergänzt.
 
-**Prüfung:** Gradle 8.7 hat das Projekt unter JDK 21 gebaut. Der Test-Task meldete `NO-SOURCE`. Die gestartete API lieferte fünf Stationen als JSON, Station `1` als einzelnes Objekt und `404` mit leerem Antwortkörper für Station `999`.
+Gradle 8.7 hat das Projekt unter JDK 21 gebaut. Der Test-Task meldete `NO-SOURCE`. Die gestartete API lieferte fünf Stationen als JSON, Station `1` als einzelnes Objekt und `404` mit leerem Antwortkörper für Station `999`.
+
+## 2026-11-24 · Datenmodell und Stationsliste
+
+> was muss ich jetzt machen wo muss ich weiter machen
+
+> ich habe die 3 datein angelegt und bescrieben
+
+> was ist die aufgabe für Stadion ich möchte es selber schreiben ich muss nur wissen was gefragt ist dafür
+
+> Station ist gemacht
+
+> ich habe die Station bearbeitet udn begonnen mit simulationService
+
+> Also so wie es jetzt ist?
+
+> gemacht
+
+> jetzt ist es fertig
+
+Codex hat die Pflichtfelder erklärt und die vom Nutzer geschriebenen Records und Enums geprüft. Der Nutzer hat das Datenmodell und die feste Stationsliste implementiert. Das Projekt ließ sich bauen und beide vorhandenen Stationsrouten lieferten die Stammdaten. Der Zwischenstand wurde als `1fbe901` (`Models created`) gespeichert.
+
+## 2026-12-01 · Fertigstellung
+
+> kennst du noch das aufgabenziel?
+
+> mach mir die Aufgabe fertig
+
+> machst du zwischendurch auch commits?
+
+Codex hat die deutsche Aufgabenfassung aus dem Chat umgesetzt. Dazu gehören die periodische Simulation, die REST-API mit Datenformaten und Filtern, die Statistik, der Webclient, automatisierte Tests, OpenAPI und die Abgabedokumentation. Die Umsetzungsabschnitte wurden in lokalen Git-Commits festgehalten.
+
+Der Gradle-Build und alle 25 automatisierten Tests liefen unter JDK 21 durch. In Firefox wurden JSON und XML, Stationswechsel, Zeitraum, Warnstufe, Limit, Auto-Refresh, Fehlermeldung und eine inaktive Station überprüft. Die Screenshots in der README wurden bei dieser Prüfung aus der laufenden App aufgenommen.

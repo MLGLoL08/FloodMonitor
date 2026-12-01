@@ -1,0 +1,353 @@
+openapi: 3.0.3
+info:
+  title: FloodMonitor REST API
+  version: 1.0.0
+  description: |
+    Öffentliche Lese-API für simulierte Messstationen. Die GET-Anfragen
+    verwenden keinen Request-Body. Ohne Accept-Header antwortet die API
+    mit JSON. XML ist über Accept: application/xml verfügbar.
+servers:
+  - url: /api/v1
+security: []
+paths:
+  /stations:
+    get:
+      operationId: listStations
+      summary: Messstationen abrufen
+      parameters:
+        - $ref: '#/components/parameters/River'
+        - name: isActive
+          in: query
+          description: Auf aktive oder inaktive Stationen einschränken.
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/WarningLevel'
+      responses:
+        '200':
+          description: Messstationen, die alle angegebenen Filter erfüllen.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/StationList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /stations/{stationId}:
+    parameters:
+      - $ref: '#/components/parameters/StationId'
+    get:
+      operationId: getStation
+      summary: Stammdaten einer Station abrufen
+      responses:
+        '200':
+          description: Stammdaten der Messstation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Station'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /stations/{stationId}/measurements/latest:
+    parameters:
+      - $ref: '#/components/parameters/StationId'
+    get:
+      operationId: getLatestMeasurement
+      summary: Aktuellen Messwert abrufen
+      responses:
+        '200':
+          description: Neueste gültige Messung, höchstens drei Simulationsintervalle alt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Measurement'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Measurement'
+        '204':
+          description: Für die Station ist keine aktuelle gültige Messung verfügbar.
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /stations/{stationId}/measurements:
+    parameters:
+      - $ref: '#/components/parameters/StationId'
+    get:
+      operationId: listMeasurements
+      summary: Messhistorie abrufen
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/WarningLevel'
+        - name: limit
+          in: query
+          description: Maximale Anzahl der Ergebnisse nach der Filterung.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+      responses:
+        '200':
+          description: Passende Messwerte, neueste zuerst. Die Liste kann leer sein.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeasurementList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MeasurementList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /stations/{stationId}/statistics:
+    parameters:
+      - $ref: '#/components/parameters/StationId'
+    get:
+      operationId: getStatistics
+      summary: Statistik über den angegebenen Zeitraum abrufen
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: Statistik über alle gespeicherten Messwerte im Zeitraum.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Statistics'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Statistics'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /alerts:
+    get:
+      operationId: listAlerts
+      summary: Aktuelle Warnungen abrufen
+      parameters:
+        - $ref: '#/components/parameters/River'
+        - $ref: '#/components/parameters/WarningLevel'
+      responses:
+        '200':
+          description: Aktuelle Messungen auf den Stufen WARNING und CRITICAL, neueste zuerst.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/AlertList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  parameters:
+    StationId:
+      name: stationId
+      in: path
+      required: true
+      description: Eindeutige Stationskennung. Die numerischen IDs 1 bis 5 sind als Aliase gültig.
+      schema:
+        type: string
+      example: ST-001
+    River:
+      name: river
+      in: query
+      description: Flussname, Groß- und Kleinschreibung sind egal.
+      schema:
+        type: string
+      example: Donau
+    WarningLevel:
+      name: warningLevel
+      in: query
+      description: Auf die angegebene Warnstufe einschränken.
+      schema:
+        $ref: '#/components/schemas/WarningLevel'
+    From:
+      name: from
+      in: query
+      description: Einschließlich dieses Zeitpunkts. Darf nicht nach to liegen.
+      schema:
+        type: string
+        format: date-time
+      example: '2026-05-01T08:00:00Z'
+    To:
+      name: to
+      in: query
+      description: Einschließlich dieses Zeitpunkts.
+      schema:
+        type: string
+        format: date-time
+      example: '2026-05-01T12:00:00Z'
+  responses:
+    BadRequest:
+      description: Ungültiger Filter, Zeitbereich oder Limit.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Die Stationskennung ist unbekannt.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            timestamp: '2026-05-01T10:20:00Z'
+            status: 404
+            error: Not Found
+            message: Station ST-999 wurde nicht gefunden.
+            path: /api/v1/stations/ST-999
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotAcceptable:
+      description: Das angeforderte Antwortformat wird nicht unterstützt. Der Fehler wird als JSON ausgegeben.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    InternalError:
+      description: Interner Fehler mit allgemeiner Meldung.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    WarningLevel:
+      type: string
+      enum: [NORMAL, WARNING, CRITICAL, UNKNOWN]
+    StationStatus:
+      type: string
+      enum: [ONLINE, MAINTENANCE, OFFLINE]
+    Location:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude: {type: number, format: double, minimum: -90, maximum: 90}
+        longitude: {type: number, format: double, minimum: -180, maximum: 180}
+    Station:
+      type: object
+      xml:
+        name: station
+      required: [id, name, river, location, normalWaterLevel, warningWaterLevel, criticalWaterLevel, isActive]
+      properties:
+        id: {type: string, example: ST-001}
+        name: {type: string, example: Station Wien}
+        river: {type: string, example: Donau}
+        location:
+          $ref: '#/components/schemas/Location'
+        normalWaterLevel: {type: number, format: double, description: Normalpegel in cm.}
+        warningWaterLevel: {type: number, format: double, description: Warnschwelle in cm.}
+        criticalWaterLevel: {type: number, format: double, description: Kritische Schwelle in cm.}
+        isActive: {type: boolean}
+    Measurement:
+      type: object
+      xml:
+        name: measurement
+      required: [stationId, timestamp, waterLevel, flowRate, rainfall, temperature, batteryLevel, status, warningLevel]
+      properties:
+        stationId: {type: string, example: ST-001}
+        timestamp: {type: string, format: date-time}
+        waterLevel: {type: number, format: double, minimum: 0, description: Wasserstand in cm.}
+        flowRate: {type: number, format: double, minimum: 0, description: Durchfluss in m³/s.}
+        rainfall: {type: number, format: double, minimum: 0, description: Niederschlagsrate in mm/h.}
+        temperature: {type: number, format: double, description: Lufttemperatur in °C.}
+        batteryLevel: {type: integer, minimum: 0, maximum: 100}
+        status:
+          $ref: '#/components/schemas/StationStatus'
+        warningLevel:
+          $ref: '#/components/schemas/WarningLevel'
+    Alert:
+      type: object
+      required: [stationId, stationName, river, timestamp, waterLevel, warningLevel]
+      properties:
+        stationId: {type: string}
+        stationName: {type: string}
+        river: {type: string}
+        timestamp: {type: string, format: date-time}
+        waterLevel: {type: number, format: double, description: Wasserstand in cm.}
+        warningLevel: {type: string, enum: [WARNING, CRITICAL]}
+    Statistics:
+      type: object
+      xml:
+        name: statistics
+      required: [stationId, minWaterLevel, maxWaterLevel, averageWaterLevel, averageFlowRate, rainfallSum, measurementCount, warningCount, criticalWarningCount]
+      properties:
+        stationId: {type: string}
+        minWaterLevel: {type: number, format: double, nullable: true, description: Niedrigster Pegel in cm.}
+        maxWaterLevel: {type: number, format: double, nullable: true, description: Höchster Pegel in cm.}
+        averageWaterLevel: {type: number, format: double, nullable: true, description: Mittlerer Pegel in cm.}
+        averageFlowRate: {type: number, format: double, nullable: true, description: Mittlerer Durchfluss in m³/s.}
+        rainfallSum: {type: number, format: double, description: Summe der erfassten Niederschlagsraten in mm/h.}
+        measurementCount: {type: integer, minimum: 0}
+        warningCount: {type: integer, minimum: 0, description: Anzahl auf der Stufe WARNING.}
+        criticalWarningCount: {type: integer, minimum: 0, description: Anzahl auf der Stufe CRITICAL.}
+    StationList:
+      type: array
+      xml: {name: List, wrapped: true}
+      items:
+        allOf:
+          - $ref: '#/components/schemas/Station'
+        xml: {name: item}
+    MeasurementList:
+      type: array
+      xml: {name: List, wrapped: true}
+      items:
+        allOf:
+          - $ref: '#/components/schemas/Measurement'
+        xml: {name: item}
+    AlertList:
+      type: array
+      xml: {name: List, wrapped: true}
+      items:
+        allOf:
+          - $ref: '#/components/schemas/Alert'
+        xml: {name: item}
+    ApiError:
+      type: object
+      xml:
+        name: apiError
+      required: [timestamp, status, error, message, path]
+      properties:
+        timestamp: {type: string, format: date-time}
+        status: {type: integer, example: 404}
+        error: {type: string, example: Not Found}
+        message: {type: string}
+        path: {type: string}
