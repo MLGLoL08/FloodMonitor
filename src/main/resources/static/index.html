@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FloodMonitor · Pegelübersicht</title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="webjars/jquery/3.7.1/jquery.min.js"></script>
+    <script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <div class="shell topbar-inner">
+        <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">≋</span> FloodMonitor</a>
+        <a class="api-link" href="openapi.yaml">OpenAPI ↗</a>
+    </div>
+</header>
+<main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+        <div>
+            <h1 id="page-title">Pegellage im Überblick</h1>
+            <p>Wasserstände, Messverläufe und Warnungen der simulierten Stationen.</p>
+        </div>
+        <span class="network-status" id="network-status">Stationen werden geladen</span>
+    </section>
+
+    <section class="panel controls" aria-label="Ansicht konfigurieren">
+        <form id="filters">
+            <div class="filter-grid">
+                <label class="station-field">Messstation
+                    <select id="station" required aria-label="Messstation">
+                        <option value="">Stationen werden geladen …</option>
+                    </select>
+                </label>
+                <label>Zeitraum von<input id="from" type="datetime-local"></label>
+                <label>Zeitraum bis<input id="to" type="datetime-local"></label>
+                <label>Warnstufe
+                    <select id="warning">
+                        <option value="">Alle Warnstufen</option>
+                        <option value="NORMAL">Normal</option>
+                        <option value="WARNING">Warnung</option>
+                        <option value="CRITICAL">Kritisch</option>
+                        <option value="UNKNOWN">Unbekannt</option>
+                    </select>
+                </label>
+                <label class="limit-field">Limit<input id="limit" type="number" min="1" max="1000" value="50" required></label>
+            </div>
+            <div class="filter-actions">
+                <button type="submit">Filter anwenden</button>
+                <div class="preferences">
+                    <label class="inline-field">Antwortformat
+                        <select id="format">
+                            <option value="json">JSON</option>
+                            <option value="xml">XML</option>
+                        </select>
+                    </label>
+                    <label class="inline-field"><input id="auto-refresh" type="checkbox" checked> Alle 10 s aktualisieren</label>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <p class="feedback" id="status" role="status">Messdaten werden geladen …</p>
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <div class="overview-grid">
+        <section class="panel section" aria-labelledby="latest-title">
+            <div class="section-header">
+                <div>
+                    <h2 id="latest-title">Aktueller Messwert</h2>
+                    <p id="station-meta"></p>
+                </div>
+                <span class="badge" id="current-warning" data-level="UNKNOWN">UNKNOWN</span>
+            </div>
+            <div id="latest" class="metric-grid"></div>
+        </section>
+        <section class="panel section alerts-panel" aria-labelledby="alerts-title">
+            <div class="section-header"><div><h2 id="alerts-title">Aktuelle Warnungen</h2><p>Alle Messstationen</p></div></div>
+            <ul id="alerts" class="alert-list"></ul>
+        </section>
+    </div>
+
+    <section class="panel section history-panel" aria-labelledby="history-title">
+        <div class="section-header">
+            <div><h2 id="history-title">Messhistorie</h2><p id="history-info">Neueste Messungen zuerst</p></div>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Messhistorie">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">Station</th><th scope="col">Zeitpunkt</th>
+                    <th scope="col">Wasserstand</th><th scope="col">Durchfluss</th>
+                    <th scope="col">Niederschlag</th><th scope="col">Akku</th>
+                    <th scope="col">Stationsstatus</th><th scope="col">Warnstufe</th>
+                </tr>
+                </thead>
+                <tbody id="history"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel section" aria-labelledby="statistics-title">
+        <div class="section-header">
+            <div><h2 id="statistics-title">Statistik</h2><p>Alle Messwerte im gewählten Zeitraum</p></div>
+        </div>
+        <div id="statistics" class="metric-grid statistics"></div>
+    </section>
+</main>
+</body>
+</html>
