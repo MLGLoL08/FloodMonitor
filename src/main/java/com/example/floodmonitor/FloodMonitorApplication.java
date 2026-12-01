@@ -2,10 +2,20 @@ package com.example.floodmonitor;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+import java.time.Clock;
 
 @SpringBootApplication
+@EnableScheduling
 public class FloodMonitorApplication {
     public static void main(String[] args) {
         SpringApplication.run(FloodMonitorApplication.class, args);
+    }
+
+    @Bean
+    Clock systemClock() {
+        return Clock.systemUTC();
     }
 }

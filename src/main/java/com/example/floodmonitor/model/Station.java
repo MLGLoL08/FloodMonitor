@@ -1,6 +1,9 @@
 package com.example.floodmonitor.model;
 
-public record Station (
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
+
+@JacksonXmlRootElement(localName = "station")
+public record Station(
         String id,
         String name,
         String river,
@@ -9,4 +12,5 @@ public record Station (
         double warningWaterLevel,
         double criticalWaterLevel,
         boolean isActive
-){}
+) {
+}
