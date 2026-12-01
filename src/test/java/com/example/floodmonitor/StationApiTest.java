@@ -144,6 +144,19 @@ class StationApiTest {
     }
 
     @Test
+    void respectsAcceptWeightsAndSpecificExclusions() throws Exception {
+        mvc.perform(get(ROOT + "/stations").header("Accept", "application/json;q=0.2, application/xml;q=0.9"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML));
+        mvc.perform(get(ROOT + "/stations").header("Accept", "application/json;q=0, */*;q=0.5"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML));
+        mvc.perform(get(ROOT + "/stations").header("Accept", "application/json;q=0"))
+                .andExpect(status().isNotAcceptable())
+                .andExpect(jsonPath("$.status").value(406));
+    }
+
+    @Test
     @DirtiesContext
     void enforcesMaximumAndCapsResultAtRequestedLimit() throws Exception {
         for (int i = 0; i < 1001; i++) {
