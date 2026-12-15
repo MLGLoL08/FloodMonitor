@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.xpath;
 
-@SpringBootTest(properties = "simulation.enabled=false")
+@SpringBootTest(properties = {"simulation.enabled=false", "grpc.port=0"})
 @AutoConfigureMockMvc
 class StationApiTest {
     private static final Instant NOW = Instant.parse("2026-05-01T10:15:00Z");
