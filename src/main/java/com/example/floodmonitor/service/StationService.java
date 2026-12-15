@@ -10,7 +10,6 @@ import com.example.floodmonitor.model.WarningLevel;
 import com.example.floodmonitor.repository.MeasurementRepository;
 import com.example.floodmonitor.repository.StationRepository;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -20,6 +19,7 @@ import java.util.Comparator;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 @Service
 public class StationService {
@@ -51,7 +51,21 @@ public class StationService {
 
     public Station findStation(String id) {
         return stations.findById(id).orElseThrow(() ->
-                new ApiException(HttpStatus.NOT_FOUND, "Station " + id + " wurde nicht gefunden."));
+                new ApiException(ApiException.Kind.NOT_FOUND, "Station " + id + " wurde nicht gefunden."));
+    }
+
+    public Measurement latestStored(String id) {
+        return measurements.findLatest(findStation(id).id()).orElseThrow(() ->
+                new ApiException(ApiException.Kind.NOT_FOUND, "Keine Messung für Station " + id + " vorhanden."));
+    }
+
+    public Runnable subscribe(String id, WarningLevel level, Consumer<Measurement> listener) {
+        String stationId = findStation(id).id();
+        return measurements.onSave(measurement -> {
+            if (stationId.equals(measurement.stationId()) && (level == null || level == measurement.warningLevel())) {
+                listener.accept(measurement);
+            }
+        });
     }
 
     public Optional<Measurement> findLatest(String id) {
@@ -66,16 +80,22 @@ public class StationService {
     }
 
     public List<Alert> findAlerts(String river, WarningLevel level) {
+        return alertMeasurements(river, level).stream().map(measurement -> {
+            Station station = findStation(measurement.stationId());
+            return new Alert(station.id(), station.name(), station.river(),
+                    measurement.timestamp(), measurement.waterLevel(), measurement.warningLevel());
+        }).toList();
+    }
+
+    public List<Measurement> alertMeasurements(String river, WarningLevel level) {
         Instant cutoff = clock.instant().minus(freshness);
         return stations.findAll().stream()
                 .filter(station -> matchesRiver(station, river))
                 .flatMap(station -> currentMeasurement(station, cutoff)
                         .filter(measurement -> isAlert(measurement.warningLevel()))
                         .filter(measurement -> level == null || level == measurement.warningLevel())
-                        .map(measurement -> new Alert(station.id(), station.name(), station.river(),
-                                measurement.timestamp(), measurement.waterLevel(), measurement.warningLevel()))
                         .stream())
-                .sorted(Comparator.comparing(Alert::timestamp).reversed().thenComparing(Alert::stationId))
+                .sorted(Comparator.comparing(Measurement::timestamp).reversed().thenComparing(Measurement::stationId))
                 .toList();
     }
 

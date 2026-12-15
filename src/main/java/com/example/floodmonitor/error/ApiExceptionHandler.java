@@ -39,6 +39,15 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return super.handleExceptionInternal(ex, error, responseHeaders, status, request);
     }
 
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<Object> handleApiException(ApiException ex, WebRequest request) {
+        HttpStatus status = switch (ex.kind()) {
+            case INVALID_ARGUMENT -> HttpStatus.BAD_REQUEST;
+            case NOT_FOUND -> HttpStatus.NOT_FOUND;
+        };
+        return handleExceptionInternal(ex, null, new HttpHeaders(), status, request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleUnexpected(Exception ex, WebRequest request) {
         logger.error("Unerwarteter Fehler beim Bearbeiten der Anfrage", ex);
@@ -53,7 +62,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             return "Unterstützte Antwortformate sind application/json und application/xml.";
         }
         if (ex instanceof ApiException apiException) {
-            return apiException.getReason();
+            return apiException.getMessage();
         }
         if (ex instanceof ErrorResponse errorResponse && errorResponse.getBody().getDetail() != null) {
             return errorResponse.getBody().getDetail();

@@ -1,10 +1,16 @@
 package com.example.floodmonitor.error;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
+public class ApiException extends RuntimeException {
+    public enum Kind { INVALID_ARGUMENT, NOT_FOUND }
 
-public class ApiException extends ResponseStatusException {
-    public ApiException(HttpStatus status, String message) {
-        super(status, message);
+    private final Kind kind;
+
+    public ApiException(Kind kind, String message) {
+        super(message);
+        this.kind = kind;
+    }
+
+    public Kind kind() {
+        return kind;
     }
 }

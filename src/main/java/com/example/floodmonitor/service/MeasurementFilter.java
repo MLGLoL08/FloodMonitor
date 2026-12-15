@@ -3,7 +3,6 @@ package com.example.floodmonitor.service;
 import com.example.floodmonitor.error.ApiException;
 import com.example.floodmonitor.model.Measurement;
 import com.example.floodmonitor.model.WarningLevel;
-import org.springframework.http.HttpStatus;
 
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
@@ -12,13 +11,18 @@ public record MeasurementFilter(Instant from, Instant to, int limit, WarningLeve
     public static final int DEFAULT_LIMIT = 100;
     public static final int MAX_LIMIT = 1000;
 
-    public static MeasurementFilter parse(String from, String to, String limit, String warningLevel) {
-        Instant start = parseInstant(from, "from");
-        Instant end = parseInstant(to, "to");
-        if (start != null && end != null && start.isAfter(end)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "from darf nicht nach to liegen.");
+    public MeasurementFilter {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ApiException(ApiException.Kind.INVALID_ARGUMENT, "from darf nicht nach to liegen.");
         }
-        return new MeasurementFilter(start, end, parseLimit(limit), parseWarningLevel(warningLevel));
+        if (limit < 1 || limit > MAX_LIMIT) {
+            throw invalidLimit();
+        }
+    }
+
+    public static MeasurementFilter parse(String from, String to, String limit, String warningLevel) {
+        return new MeasurementFilter(parseInstant(from, "from"), parseInstant(to, "to"),
+                parseLimit(limit), parseWarningLevel(warningLevel));
     }
 
     public boolean matches(Measurement measurement) {
@@ -34,7 +38,7 @@ public record MeasurementFilter(Instant from, Instant to, int limit, WarningLeve
         try {
             return WarningLevel.valueOf(value);
         } catch (IllegalArgumentException ex) {
-            throw new ApiException(HttpStatus.BAD_REQUEST,
+            throw new ApiException(ApiException.Kind.INVALID_ARGUMENT,
                     "warningLevel muss NORMAL, WARNING, CRITICAL oder UNKNOWN sein.");
         }
     }
@@ -46,7 +50,7 @@ public record MeasurementFilter(Instant from, Instant to, int limit, WarningLeve
         try {
             return Instant.parse(value);
         } catch (DateTimeParseException ex) {
-            throw new ApiException(HttpStatus.BAD_REQUEST,
+            throw new ApiException(ApiException.Kind.INVALID_ARGUMENT,
                     parameter + " muss ein ISO-8601-Zeitpunkt mit Zeitzone sein.");
         }
     }
@@ -56,13 +60,13 @@ public record MeasurementFilter(Instant from, Instant to, int limit, WarningLeve
             return DEFAULT_LIMIT;
         }
         try {
-            int limit = Integer.parseInt(value);
-            if (limit >= 1 && limit <= MAX_LIMIT) {
-                return limit;
-            }
+            return Integer.parseInt(value);
         } catch (NumberFormatException ex) {
-            // A malformed number and an out-of-range value have the same API error.
+            throw invalidLimit();
         }
-        throw new ApiException(HttpStatus.BAD_REQUEST, "limit muss eine ganze Zahl zwischen 1 und 1000 sein.");
+    }
+
+    private static ApiException invalidLimit() {
+        return new ApiException(ApiException.Kind.INVALID_ARGUMENT, "limit muss eine ganze Zahl zwischen 1 und 1000 sein.");
     }
 }
