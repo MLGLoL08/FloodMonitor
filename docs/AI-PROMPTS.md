@@ -51,3 +51,17 @@ Codex hat die Pflichtfelder erklärt und die vom Nutzer geschriebenen Records un
 Codex hat die deutsche Aufgabenfassung aus dem Chat umgesetzt. Dazu gehören die periodische Simulation, die REST-API mit Datenformaten und Filtern, die Statistik, der Webclient, automatisierte Tests, OpenAPI und die Abgabedokumentation. Die Umsetzungsabschnitte wurden in lokalen Git-Commits festgehalten.
 
 Der Gradle-Build und alle 25 automatisierten Tests liefen unter JDK 21 durch. In Firefox wurden JSON und XML, Stationswechsel, Zeitraum, Warnstufe, Limit, Auto-Refresh, Fehlermeldung und eine inaktive Station überprüft. Die Screenshots in der README wurden bei dieser Prüfung aus der laufenden App aufgenommen.
+
+## 2026-12-15 · GK72 auf dem Branch gRPC
+
+Als Kontext wurde der englische Aufgabentext `DEZSYS_GK72_FLOODMONITOR_GRPC` mit Anforderungen, Bewertung und Abnahmekriterien eingefügt. Die folgenden Arbeitsaufträge stammen aus demselben Chat.
+
+> lies dir die aufgabe durch was ich machen muss
+
+> lies dir jetzt mein projekt durch ich bin in einem neuen branch grpc und will da die aufgabe machen
+
+> jetzt setz mir die ganze aufgabe bitte um auch mit den docs
+
+> mach auch git commits dazwischen
+
+Codex hat den vorhandenen GK71-Code analysiert, den Protobuf-Vertrag und die Gradle-Aufgaben erstellt, die Services angepasst, den gRPC-Server und den Python-Client implementiert und die Tests sowie die GK72-Dokumentation verfasst. Die Arbeit wurde in einzelne Git-Commits aufgeteilt. Die Prüfungen umfassen einen frischen lokalen Klon und Aufrufe gegen den laufenden Java-Server. Die einzelnen Schritte und Ergebnisse stehen im [Protokoll](PROTOKOLL-GRPC.md).
